@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --white: #FFFFFF;
+    --off: #F5F5F5;
+    --border: #E4E4E4;
+    --text: #111111;
+    --muted: #888888;
+    --green: #16A34A;
+    --green-bg: #F0FDF4;
+    --red: #DC2626;
+    --red-bg: #FEF2F2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Geist', sans-serif;
+    background: var(--off);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Upload Screen */
+  #upload-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  .upload-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 48px 40px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .upload-icon {
+    width: 52px; height: 52px;
+    background: var(--text);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+  }
+
+  .upload-card h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    margin-bottom: 8px;
+  }
+
+  .upload-card p {
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  .drop-zone {
+    border: 1.5px dashed var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 16px;
+    background: var(--off);
+  }
+
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--text);
+    background: var(--white);
+  }
+
+  .drop-zone p { color: var(--muted); font-size: 0.83rem; }
+  .drop-zone strong { color: var(--text); }
+
+  #file-input { display: none; }
+
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%;
+    background: var(--text);
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 10px;
+    font-family: 'Geist', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    margin-bottom: 10px;
+  }
+
+  .btn:hover { opacity: 0.82; }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1.5px solid var(--border);
+  }
+
+  .btn-outline:hover { background: var(--off); opacity: 1; }
+
+  .hint {
+    margin-top: 18px;
+    padding: 12px 14px;
+    background: #EFF6FF;
+    border-radius: 10px;
+    font-size: 0.77rem;
+    color: #2563EB;
+    text-align: left;
+    line-height: 1.6;
+  }
+
+  /* Dashboard */
+  #dashboard { display: none; max-width: 860px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  /* Sticky top bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(245,245,245,0.92);
+    backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    margin-bottom: 40px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topbar h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+  }
+
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+  .chip {
+    font-size: 0.75rem;
+    color: var(--muted);
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 100px;
+  }
+
+  .reset-btn {
+    font-size: 0.75rem;
+    color: var(--muted);
+    background: none;
+    border: 1.5px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: 'Geist', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .reset-btn:hover { color: var(--text); border-color: var(--text); }
+
+  /* Section label */
+  .section-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 12px;
+    margin-top: 40px;
+  }
+
+  .section-label:first-of-type { margin-top: 0; }
+
+  /* KPI row */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 0;
+  }
+
+  .kpi-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 20px;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .kpi-card:nth-child(1){animation-delay:.05s}
+  .kpi-card:nth-child(2){animation-delay:.1s}
+  .kpi-card:nth-child(3){animation-delay:.15s}
+  .kpi-card:nth-child(4){animation-delay:.2s}
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(10px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  .kpi-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .kpi-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.74rem;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 100px;
+  }
+
+  .badge.up { background: var(--green-bg); color: var(--green); }
+  .badge.down { background: var(--red-bg); color: var(--red); }
+  .badge.neutral { background: var(--off); color: var(--muted); }
+
+  /* Card */
+  .card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    animation: fadeUp 0.4s ease both;
+    animation-delay: 0.2s;
+  }
+
+  .card + .card { margin-top: 12px; }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 4px;
+  }
+
+  .card-sub { font-size: 0.75rem; color: var(--muted); margin-bottom: 20px; }
+
+  /* Bar chart */
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 180px;
+  }
+
+  .bar-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .bar-wrap {
+    width: 100%;
+    display: flex;
+    gap: 3px;
+    align-items: flex-end;
+    height: 148px;
+  }
+
+  .bar {
+    flex: 1;
+    border-radius: 5px 5px 0 0;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+
+  .bar:hover { opacity: 0.7; }
+  .bar.rev { background: var(--text); }
+  .bar.exp { background: var(--border); }
+
+  .bar-label { font-size: 0.7rem; color: var(--muted); font-weight: 500; }
+
+  .legend {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--muted); }
+
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+  /* Product list */
+  .product-list { display: flex; flex-direction: column; gap: 16px; }
+
+  .product-item { display: flex; flex-direction: column; gap: 7px; }
+
+  .product-info { display: flex; justify-content: space-between; align-items: center; }
+
+  .product-name { font-size: 0.85rem; font-weight: 500; }
+
+  .product-amount { font-size: 0.85rem; font-weight: 600; }
+
+  .progress-bar { height: 5px; background: var(--off); border-radius: 100px; overflow: hidden; }
+
+  .progress-fill { height: 100%; border-radius: 100px; background: var(--text); transition: width 1s ease; }
+
+  /* Summary table */
+  .summary-table { width: 100%; border-collapse: collapse; }
+
+  .summary-table tr { border-bottom: 1px solid var(--border); }
+
+  .summary-table tr:last-child { border-bottom: none; }
+
+  .summary-table td { padding: 11px 0; font-size: 0.84rem; }
+
+  .summary-table td:first-child { color: var(--muted); }
+
+  .summary-table td:last-child { text-align: right; font-weight: 600; }
+
+  /* Recent orders */
+  .orders-list { display: flex; flex-direction: column; }
+
+  .order-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .order-row:last-child { border-bottom: none; }
+
+  .order-left { display: flex; flex-direction: column; gap: 2px; }
+
+  .order-name { font-size: 0.84rem; font-weight: 500; }
+
+  .order-date { font-size: 0.73rem; color: var(--muted); }
+
+  .order-amount { font-family: 'Playfair Display', serif; font-size: 1.05rem; color: var(--green); }
+
+  /* Goal */
+  .goal-wrap { display: flex; align-items: center; gap: 28px; }
+
+  .goal-ring { position: relative; flex-shrink: 0; }
+
+  svg.ring { transform: rotate(-90deg); }
+
+  .ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+  .ring-pct { font-family: 'Playfair Display', serif; font-size: 1.9rem; line-height: 1; }
+
+  .ring-sub { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+
+  .goal-details { flex: 1; }
+
+  .goal-details p { font-size: 0.83rem; color: var(--muted); line-height: 1.7; }
+
+  .goal-details strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<!-- Upload -->
+<div id="upload-screen">
+  <div class="upload-card">
+    <div class="upload-icon">
+      <svg width="22" height="22" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+      </svg>
+    </div>
+    <h1>Sales Dashboard</h1>
+    <p>Upload your sales CSV and your full dashboard populates instantly. No manual entry.</p>
+    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+      <p>Drop CSV here or <strong>click to browse</strong></p>
+    </div>
+    <input type="file" id="file-input" accept=".csv">
+    <button class="btn" onclick="document.getElementById('file-input').click()">Upload CSV File</button>
+    <button class="btn btn-outline" onclick="loadSample()">Try Sample Data</button>
+    <div class="hint">💡 Works with exports from <strong>Etsy, Shopify, Square, PayPal</strong>. Needs columns: Date, Product, Revenue, Expenses.</div>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard">
+  <div class="topbar">
+    <h1>Sales Dashboard</h1>
+    <div class="topbar-right">
+      <div class="chip" id="file-chip">sample-data.csv</div>
+      <button class="reset-btn" onclick="reset()">↩ New File</button>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="section-label">Overview</div>
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Revenue</div>
+      <div class="kpi-value" id="kpi-rev">—</div>
+      <span class="badge neutral" id="badge-rev">—</span>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Net Profit</div>
+      <div class="kpi-value" id="kpi-profit">—</div>
+      <span class="badge neutral" id="badge-profit">—</span>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total Expenses</div>
+      <div class="kpi-value" id="kpi-exp">—</div>
+      <span class="badge neutral" id="badge-exp">—</span>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total Orders</div>
+      <div class="kpi-value" id="kpi-orders">—</div>
+      <span class="badge neutral" id="badge-orders">—</span>
+    </div>
+  </div>
+
+  <!-- Revenue Chart -->
+  <div class="section-label">Revenue vs Expenses</div>
+  <div class="card">
+    <div class="card-title">Monthly Breakdown</div>
+    <div class="card-sub" id="date-range">—</div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--text)"></div>Revenue</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--border)"></div>Expenses</div>
+    </div>
+    <div class="bar-chart" id="bar-chart"></div>
+  </div>
+
+  <!-- Top Products -->
+  <div class="section-label">Top Products</div>
+  <div class="card">
+    <div class="card-title">Best Sellers by Revenue</div>
+    <div class="card-sub">Ranked by total sales</div>
+    <div class="product-list" id="product-list"></div>
+  </div>
+
+  <!-- Goal -->
+  <div class="section-label">Goal Tracker</div>
+  <div class="card">
+    <div class="card-title">Monthly Revenue Goal</div>
+    <div class="card-sub">Based on 30% growth target</div>
+    <div class="goal-wrap">
+      <div class="goal-ring">
+        <svg class="ring" width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="var(--off)" stroke-width="10"/>
+          <circle cx="60" cy="60" r="50" fill="none" stroke="var(--text)" stroke-width="10"
+            stroke-dasharray="314" id="goal-arc" stroke-dashoffset="314" stroke-linecap="round"/>
+        </svg>
+        <div class="ring-text">
+          <span class="ring-pct" id="goal-pct">0%</span>
+          <span class="ring-sub">of goal</span>
+        </div>
+      </div>
+      <div class="goal-details">
+        <p id="goal-text">—</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="section-label">Summary</div>
+  <div class="card">
+    <div class="card-title">Key Metrics</div>
+    <div class="card-sub">Full breakdown</div>
+    <table class="summary-table" id="summary-table"></table>
+  </div>
+
+  <!-- Recent Orders -->
+  <div class="section-label">Recent Orders</div>
+  <div class="card">
+    <div class="card-title">Latest Transactions</div>
+    <div class="card-sub">Most recent entries from your data</div>
+    <div class="orders-list" id="orders-list"></div>
+  </div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => '$' + Number(n).toLocaleString('en-US', {minimumFractionDigits:0,maximumFractionDigits:0});
+
+const sample = [
+  {date:'2026-04-01',product:'Soy Candle Set',revenue:58,expenses:22},
+  {date:'2026-04-02',product:'Gift Bundle',revenue:45,expenses:18},
+  {date:'2026-04-03',product:'Wax Melts',revenue:36,expenses:12},
+  {date:'2026-04-04',product:'Reed Diffuser',revenue:28,expenses:10},
+  {date:'2026-04-05',product:'Room Spray',revenue:42,expenses:15},
+  {date:'2026-04-06',product:'Soy Candle Set',revenue:116,expenses:44},
+  {date:'2026-04-07',product:'Gift Bundle',revenue:90,expenses:36},
+  {date:'2026-04-08',product:'Wax Melts',revenue:72,expenses:24},
+  {date:'2026-04-09',product:'Soy Candle Set',revenue:58,expenses:22},
+  {date:'2026-04-10',product:'Reed Diffuser',revenue:56,expenses:20},
+  {date:'2026-04-11',product:'Room Spray',revenue:84,expenses:30},
+  {date:'2026-04-12',product:'Gift Bundle',revenue:135,expenses:54},
+  {date:'2026-04-13',product:'Soy Candle Set',revenue:174,expenses:66},
+  {date:'2026-04-14',product:'Wax Melts',revenue:108,expenses:36},
+  {date:'2026-04-15',product:'Soy Candle Set',revenue:58,expenses:22},
+  {date:'2026-03-10',product:'Soy Candle Set',revenue:980,expenses:380},
+  {date:'2026-03-15',product:'Gift Bundle',revenue:720,expenses:290},
+  {date:'2026-03-20',product:'Wax Melts',revenue:540,expenses:210},
+  {date:'2026-02-10',product:'Room Spray',revenue:820,expenses:310},
+  {date:'2026-02-18',product:'Reed Diffuser',revenue:650,expenses:250},
+  {date:'2026-01-12',product:'Soy Candle Set',revenue:740,expenses:290},
+  {date:'2026-01-22',product:'Gift Bundle',revenue:580,expenses:230},
+  {date:'2025-12-05',product:'Soy Candle Set',revenue:1200,expenses:480},
+  {date:'2025-12-20',product:'Gift Bundle',revenue:950,expenses:370},
+  {date:'2025-11-15',product:'Room Spray',revenue:680,expenses:260},
+  {date:'2025-11-28',product:'Wax Melts',revenue:540,expenses:210},
+];
+
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  const headers = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/[^a-z]/g,''));
+  return lines.slice(1).map(line => {
+    const cols = line.split(',');
+    const row = {};
+    headers.forEach((h,i) => row[h] = cols[i]?.trim()||'');
+    return {
+      date: row.date||row.orderdate||row.saledate||'',
+      product: row.product||row.item||row.productname||row.title||'Unknown',
+      revenue: parseFloat(row.revenue||row.sales||row.amount||row.total||0),
+      expenses: parseFloat(row.expenses||row.expense||row.cost||row.costs||0),
+    };
+  }).filter(r => r.revenue || r.expenses);
+}
+
+function build(data, fileName) {
+  data.sort((a,b) => new Date(b.date)-new Date(a.date));
+
+  const rev = data.reduce((s,r)=>s+r.revenue,0);
+  const exp = data.reduce((s,r)=>s+r.expenses,0);
+  const profit = rev - exp;
+  const orders = data.length;
+  const margin = rev ? Math.round((profit/rev)*100) : 0;
+  const avgOrder = orders ? rev/orders : 0;
+
+  $('kpi-rev').textContent = fmt(rev);
+  $('kpi-profit').textContent = fmt(profit);
+  $('kpi-exp').textContent = fmt(exp);
+  $('kpi-orders').textContent = orders;
+
+  $('badge-rev').textContent = `${margin}% profit margin`;
+  $('badge-rev').className = 'badge neutral';
+  $('badge-profit').textContent = profit >= 0 ? '✓ Profitable' : '✗ Net loss';
+  $('badge-profit').className = 'badge ' + (profit >= 0 ? 'up' : 'down');
+  $('badge-exp').textContent = rev ? `${Math.round((exp/rev)*100)}% of revenue` : '—';
+  $('badge-exp').className = 'badge neutral';
+  $('badge-orders').textContent = `Avg ${fmt(avgOrder)} / order`;
+  $('badge-orders').className = 'badge neutral';
+
+  // Dates
+  const dates = data.map(r=>r.date).filter(Boolean).sort();
+  $('date-range').textContent = dates.length ? `${dates[0]} → ${dates[dates.length-1]}` : 'All time';
+
+  // Monthly chart
+  const monthly = {};
+  data.forEach(r => {
+    const m = (r.date||'').substring(0,7);
+    if (!m) return;
+    if (!monthly[m]) monthly[m]={rev:0,exp:0};
+    monthly[m].rev += r.revenue;
+    monthly[m].exp += r.expenses;
+  });
+  const months = Object.keys(monthly).sort().slice(-6);
+  const maxV = Math.max(...months.map(m=>monthly[m].rev), 1);
+  $('bar-chart').innerHTML = months.map(m => {
+    const d = monthly[m];
+    const rH = Math.max(6, (d.rev/maxV)*148);
+    const eH = Math.max(3, (d.exp/maxV)*148);
+    const label = new Date(m+'-02').toLocaleString('en-US',{month:'short'});
+    return `<div class="bar-group">
+      <div class="bar-wrap">
+        <div class="bar rev" style="height:${rH}px" title="${fmt(d.rev)}"></div>
+        <div class="bar exp" style="height:${eH}px" title="${fmt(d.exp)}"></div>
+      </div>
+      <div class="bar-label">${label}</div>
+    </div>`;
+  }).join('');
+
+  // Products
+  const prods = {};
+  data.forEach(r => { prods[r.product] = (prods[r.product]||0)+r.revenue; });
+  const top = Object.entries(prods).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const maxP = top[0]?.[1]||1;
+  $('product-list').innerHTML = top.map(([name,val])=>`
+    <div class="product-item">
+      <div class="product-info">
+        <span class="product-name">${name}</span>
+        <span class="product-amount">${fmt(val)}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${Math.round((val/maxP)*100)}%"></div></div>
+    </div>`).join('');
+
+  // Goal
+  const goal = rev * 1.3;
+  const gPct = Math.min(100, Math.round((rev/goal)*100));
+  $('goal-arc').style.strokeDashoffset = 314 - (314 * gPct / 100);
+  $('goal-pct').textContent = gPct + '%';
+  $('goal-text').innerHTML = gPct >= 100
+    ? `<strong>🎉 Goal reached!</strong><br>You've hit your target of ${fmt(goal)}.`
+    : `Target: <strong>${fmt(goal)}</strong><br>Achieved: <strong>${fmt(rev)}</strong><br>Remaining: <strong>${fmt(goal-rev)}</strong><br><br>Keep going — you're ${gPct}% of the way there.`;
+
+  // Summary
+  $('summary-table').innerHTML = [
+    ['Total Revenue', fmt(rev)],
+    ['Total Expenses', fmt(exp)],
+    ['Net Profit', fmt(profit)],
+    ['Profit Margin', margin + '%'],
+    ['Total Orders', orders],
+    ['Avg Order Value', fmt(avgOrder)],
+    ['Best Product', top[0]?.[0] || '—'],
+  ].map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+
+  // Recent orders
+  $('orders-list').innerHTML = data.slice(0,8).map(r=>`
+    <div class="order-row">
+      <div class="order-left">
+        <span class="order-name">${r.product}</span>
+        <span class="order-date">${r.date}</span>
+      </div>
+      <span class="order-amount">${fmt(r.revenue)}</span>
+    </div>`).join('');
+
+  $('file-chip').textContent = fileName || 'data.csv';
+  $('upload-screen').style.display = 'none';
+  $('dashboard').style.display = 'block';
+  window.scrollTo(0,0);
+}
+
+function loadSample() { build([...sample], 'sample-data.csv'); }
+
+function reset() {
+  $('upload-screen').style.display = 'flex';
+  $('dashboard').style.display = 'none';
+}
+
+$('file-input').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => build(parseCSV(ev.target.result), file.name);
+  reader.readAsText(file);
+});
+
+const dz = $('drop-zone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => build(parseCSV(ev.target.result), file.name);
+  reader.readAsText(file);
+});
+</script>
+</body>
+</html>
